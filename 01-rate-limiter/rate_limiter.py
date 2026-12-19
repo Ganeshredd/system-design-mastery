@@ -16,6 +16,7 @@ Terms used below:
 
 from __future__ import annotations
 
+import math
 import time
 from typing import Callable
 
@@ -30,12 +31,11 @@ class TokenBucket:
     """
 
     def __init__(self, capacity: int, refill_rate: float, clock: Clock = time.monotonic) -> None:
-        # `not x >= 1` / `not x > 0`, not `x < 1` / `x <= 0`: NaN fails every comparison, so it
-        # would slip through the plain form and poison the limiter (nan tokens, nan refills).
-        if not capacity >= 1:
-            raise ValueError(f"capacity must be >= 1, got {capacity}")
-        if not refill_rate > 0:
-            raise ValueError(f"refill_rate must be > 0, got {refill_rate}")
+        # Booleans are integers in Python, but not meaningful request counts.
+        if not isinstance(capacity, int) or isinstance(capacity, bool) or capacity < 1:
+            raise ValueError(f"capacity must be an integer >= 1, got {capacity}")
+        if not math.isfinite(refill_rate) or refill_rate <= 0:
+            raise ValueError(f"refill_rate must be finite and > 0, got {refill_rate}")
         self.capacity = capacity
         self.refill_rate = refill_rate
         self._clock = clock
@@ -80,10 +80,10 @@ class SlidingWindowCounter:
     """
 
     def __init__(self, limit: int, window_seconds: float, clock: Clock = time.monotonic) -> None:
-        if not limit >= 1:
-            raise ValueError(f"limit must be >= 1, got {limit}")
-        if not window_seconds > 0:
-            raise ValueError(f"window_seconds must be > 0, got {window_seconds}")
+        if not isinstance(limit, int) or isinstance(limit, bool) or limit < 1:
+            raise ValueError(f"limit must be an integer >= 1, got {limit}")
+        if not math.isfinite(window_seconds) or window_seconds <= 0:
+            raise ValueError(f"window_seconds must be finite and > 0, got {window_seconds}")
         self.limit = limit
         self.window_seconds = window_seconds
         self._clock = clock
