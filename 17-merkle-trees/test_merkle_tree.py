@@ -97,6 +97,24 @@ class ProofTest(unittest.TestCase):
         for index in (5, 99, -1):
             self.assertFalse(verify(data(5)[4], index, 5, tree.proof(4), tree.root), index)
 
+    def test_proof_rejects_non_integer_indices(self) -> None:
+        tree = MerkleTree(data(5))
+        for index in (1.5, 1.0, True, False, "1", None):
+            with self.subTest(index=index), self.assertRaises(ValueError):
+                tree.proof(index)
+
+    def test_verify_rejects_non_integer_indices(self) -> None:
+        tree = MerkleTree(data(5))
+        for index in (1.5, 1.0, True, False, "1", None):
+            with self.subTest(index=index), self.assertRaises(ValueError):
+                verify(data(5)[1], index, 5, tree.proof(1), tree.root)
+
+    def test_verify_rejects_non_integer_leaf_counts(self) -> None:
+        tree = MerkleTree(data(5))
+        for count in (5.5, 5.0, True, False, "5", None):
+            with self.subTest(count=count), self.assertRaises(ValueError):
+                verify(data(5)[1], 1, count, tree.proof(1), tree.root)
+
     def test_a_padded_or_shortened_proof_fails(self) -> None:
         tree = MerkleTree(data(5))
         proof = tree.proof(4)
